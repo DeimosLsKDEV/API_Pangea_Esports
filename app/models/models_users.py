@@ -21,6 +21,7 @@ class User(Base):
     riot_accounts: Mapped[List["UserRiotAccount"]] = relationship(back_populates="user")
     meet_participants: Mapped[List["MeetParticipants"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     user_roles: Mapped[List["UserRole"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    agent_conversations: Mapped[List["AgentConversation"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 class UserRiotAccount(Base):
     __tablename__ = "user_riot_account"

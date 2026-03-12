@@ -39,7 +39,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from app.database import Base
-from app.models import models_users, models_calendar, models_roles, models_riot
+from app.models import models_users, models_calendar, models_roles, models_riot, models_agent
 
 target_metadata = Base.metadata
 

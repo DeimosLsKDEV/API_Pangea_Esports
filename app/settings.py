@@ -43,6 +43,18 @@ class Settings(BaseSettings):
     GOOGLE_CALENDAR_TIMEZONE: str = os.getenv("GOOGLE_CALENDAR_TIMEZONE")
 
     # ----------------------------------
+    # AGENT IA LOCAL (Ollama)
+    # ----------------------------------
+    AGENT_OLLAMA_BASE_URL: str = os.getenv("AGENT_OLLAMA_BASE_URL", "http://localhost:11434")
+    AGENT_OLLAMA_MODEL: str = os.getenv("AGENT_OLLAMA_MODEL", "deepseek-r1:14b")
+    AGENT_SYSTEM_PROMPT: str = os.getenv(
+        "AGENT_SYSTEM_PROMPT",
+        "Eres el asistente IA de Pangea Esports. Ayudas a los usuarios con información sobre "
+        "su cuenta, calendario de reuniones, datos de juegos y cualquier consulta relacionada "
+        "con la plataforma. Responde de manera clara, concisa y en español."
+    )
+
+    # ----------------------------------
     # DATABASE POSTGRESS
     # ----------------------------------
     POSTGRES_DB_PASSWORD: str = os.getenv("POSTGRES_DB_PASSWORD")

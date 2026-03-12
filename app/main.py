@@ -9,7 +9,8 @@ from app.endpoints import (
     endpoints_user,
     endpoints_calendar,
     endpoints_auth,
-    endpoints_role
+    endpoints_role,
+    endpoints_agent
 )
 
 from app.middlewares import PyInstrumentProfiling
@@ -72,3 +73,4 @@ api_pangea_esports.include_router(endpoints_riot_lol.router, tags=["RIOT LOL"], 
 api_pangea_esports.include_router(endpoints_user.router, tags=["USER"], prefix=f'/api/{settings.APP_NAME}')
 api_pangea_esports.include_router(endpoints_calendar.router, tags=["CALENDAR"], prefix=f'/api/{settings.APP_NAME}')
 api_pangea_esports.include_router(endpoints_role.router, tags=["ROLES"], prefix=f'/api/{settings.APP_NAME}')
+api_pangea_esports.include_router(endpoints_agent.router, tags=["AGENT"], prefix=f'/api/{settings.APP_NAME}')
