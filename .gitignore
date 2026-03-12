@@ -1,0 +1,4 @@
+﻿__pycache__
+__init__.py
+app/static/service_account.json
+.env
