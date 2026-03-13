@@ -42,6 +42,19 @@ class AgentConversationRepository:
             return None
         return schemas_agent.ConversationWithMessages.model_validate(conversation)
 
+    async def get_active_conversation_by_user(
+        self, user_id: int
+    ) -> Optional[schemas_agent.Conversation]:
+        """Obtiene la conversación activa (más reciente) del usuario"""
+        result = await self.db.execute(
+            select(AgentConversation)
+            .where(AgentConversation.user_id == user_id)
+            .order_by(AgentConversation.created_at.desc())
+            .limit(1)
+        )
+        conversation = result.scalars().first()
+        return schemas_agent.Conversation.model_validate(conversation) if conversation else None
+
     async def get_conversations_by_user_id(
         self, user_id: int, skip: int = 0, limit: int = 50
     ) -> List[schemas_agent.Conversation]:

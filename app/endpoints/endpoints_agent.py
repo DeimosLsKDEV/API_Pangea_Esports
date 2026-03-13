@@ -6,8 +6,8 @@ from typing import List
 from app.DTO import DTO_agent
 from app.services import services_agent
 from app.exceptions import exceptions_utils, exceptions_agent
-from app.dependency import dependency_agent, dependency_auth
-from app.cruds import crud_agent
+from app.dependency import dependency_agent, dependency_auth, dependency_calendar, dependency_user, dependency_user_riot_account
+from app.cruds import crud_agent, crud_calendar, crud_user, crud_user_riot_account
 from app.schemas import schemas_agent, schemas_auth
 
 router = APIRouter()
@@ -37,6 +37,9 @@ async def chat_with_agent(
     current_user: schemas_auth.AuthenticatedUser = Depends(dependency_auth.get_current_user),
     conversation_repo: crud_agent.AgentConversationRepository = Depends(dependency_agent.get_conversation_repository),
     message_repo: crud_agent.AgentMessageRepository = Depends(dependency_agent.get_message_repository),
+    user_repo: crud_user.UserRepository = Depends(dependency_user.get_user_repositories),
+    riot_account_repo: crud_user_riot_account.UserRiotAccountRepository = Depends(dependency_user_riot_account.get_user_riot_account_repository),
+    meet_repo: crud_calendar.MeetRepository = Depends(dependency_calendar.get_meet_repository),
 ) -> DTO_agent.ChatResponseDTO:
     try:
         response = await services_agent.chat(
@@ -45,6 +48,9 @@ async def chat_with_agent(
             conversation_id=chat_request.conversation_id,
             conversation_repo=conversation_repo,
             message_repo=message_repo,
+            user_repo=user_repo,
+            riot_account_repo=riot_account_repo,
+            meet_repo=meet_repo,
         )
         return DTO_agent.ChatResponseDTO.model_validate(response.model_dump())
     except exceptions_utils.NotFoundException as e:
@@ -195,6 +201,10 @@ async def mcp_call_tool(
     current_user: schemas_auth.AuthenticatedUser = Depends(dependency_auth.get_current_user),
     conversation_repo: crud_agent.AgentConversationRepository = Depends(dependency_agent.get_conversation_repository),
     message_repo: crud_agent.AgentMessageRepository = Depends(dependency_agent.get_message_repository),
+    user_repo: crud_user.UserRepository = Depends(dependency_user.get_user_repositories),
+    riot_account_repo: crud_user_riot_account.UserRiotAccountRepository = Depends(dependency_user_riot_account.get_user_riot_account_repository),
+    meet_repo: crud_calendar.MeetRepository = Depends(dependency_calendar.get_meet_repository),
+    meet_participant_repo: crud_calendar.MeetParticipantRepository = Depends(dependency_calendar.get_meet_participant_repository),
 ) -> DTO_agent.MCPToolCallResponseDTO:
     try:
         result = await services_agent.call_tool(
@@ -203,6 +213,10 @@ async def mcp_call_tool(
             user_id=current_user.id,
             conversation_repo=conversation_repo,
             message_repo=message_repo,
+            user_repo=user_repo,
+            riot_account_repo=riot_account_repo,
+            meet_repo=meet_repo,
+            meet_participant_repo=meet_participant_repo,
         )
         return DTO_agent.MCPToolCallResponseDTO.model_validate(result.model_dump())
     except exceptions_agent.MCPToolNotFoundException as e:
@@ -238,11 +252,13 @@ async def mcp_list_resources(
 async def mcp_read_resource(
     resource_request: schemas_agent.MCPResourceReadRequest,
     current_user: schemas_auth.AuthenticatedUser = Depends(dependency_auth.get_current_user),
+    user_repo: crud_user.UserRepository = Depends(dependency_user.get_user_repositories),
 ) -> DTO_agent.MCPResourceReadResponseDTO:
     try:
         result = await services_agent.read_resource(
             uri=resource_request.uri,
             user_id=current_user.id,
+            user_repo=user_repo,
         )
         return DTO_agent.MCPResourceReadResponseDTO.model_validate(result.model_dump())
     except exceptions_agent.MCPResourceNotFoundException as e:

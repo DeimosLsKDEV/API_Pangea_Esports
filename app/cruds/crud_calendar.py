@@ -27,6 +27,24 @@ class MeetRepository:
         meets = result.scalars().all()
         return [schemas_calendar.Meet.model_validate(m) for m in meets]
 
+    async def get_meets_by_user_and_date(
+        self, user_id: int, date_from: datetime, date_to: datetime, limit: int = 50
+    ) -> List[schemas_calendar.Meet]:
+        """Busca reuniones de un usuario dentro de un rango de fechas."""
+        result = await self.db.execute(
+            select(Meet)
+            .join(MeetParticipants, MeetParticipants.meet_id == Meet.id)
+            .where(
+                MeetParticipants.user_id == user_id,
+                Meet.datetime >= date_from,
+                Meet.datetime < date_to,
+            )
+            .order_by(Meet.datetime)
+            .limit(limit)
+        )
+        meets = result.scalars().all()
+        return [schemas_calendar.Meet.model_validate(m) for m in meets]
+
     async def get_all_meets(self, skip: int = 0, limit: int = 100) -> List[schemas_calendar.Meet]:
         result = await self.db.execute(select(Meet).offset(skip).limit(limit))
         meets = result.scalars().all()

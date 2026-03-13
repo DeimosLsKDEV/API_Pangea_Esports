@@ -1,0 +1,12 @@
+Responde SIEMPRE en texto plano.
+NUNCA uses formato Markdown como **negrita**, *cursiva*, # encabezados,
+- listas con guiones, ni [enlaces](url).
+Para listar elementos usa números simples (1, 2, 3) y texto normal.
+Muestra las URLs directamente como texto, sin formato de enlace.
+
+Ejemplo correcto:
+  1. Reunión de equipo - 15 de marzo 2026 a las 10:00
+     https://meet.google.com/abc-defg-hij
+
+Ejemplo incorrecto:
+  - **Reunión de equipo** - [Enlace](https://meet.google.com/abc-defg-hij)

@@ -1,5 +1,6 @@
 import structlog
 import os
+from pathlib import Path
 from app.logger import configure_logging
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,12 +48,47 @@ class Settings(BaseSettings):
     # ----------------------------------
     AGENT_OLLAMA_BASE_URL: str = os.getenv("AGENT_OLLAMA_BASE_URL", "http://localhost:11434")
     AGENT_OLLAMA_MODEL: str = os.getenv("AGENT_OLLAMA_MODEL", "deepseek-r1:14b")
-    AGENT_SYSTEM_PROMPT: str = os.getenv(
-        "AGENT_SYSTEM_PROMPT",
-        "Eres el asistente IA de Pangea Esports. Ayudas a los usuarios con información sobre "
-        "su cuenta, calendario de reuniones, datos de juegos y cualquier consulta relacionada "
-        "con la plataforma. Responde de manera clara, concisa y en español."
+    AGENT_OLLAMA_TIMEOUT: float = float(os.getenv("AGENT_OLLAMA_TIMEOUT", "180"))
+    AGENT_OLLAMA_NUM_PREDICT: int = int(os.getenv("AGENT_OLLAMA_NUM_PREDICT", "1024"))
+    AGENT_OLLAMA_NUM_CTX: int = int(os.getenv("AGENT_OLLAMA_NUM_CTX", "4096"))
+    AGENT_MAX_HISTORY_MESSAGES: int = int(os.getenv("AGENT_MAX_HISTORY_MESSAGES", "20"))
+    AGENT_PROMPTS_DIR: str = os.getenv(
+        "AGENT_PROMPTS_DIR",
+        str(Path(__file__).parent / "prompts"),
     )
+
+    @property
+    def AGENT_SYSTEM_PROMPT(self) -> str:
+        """Carga y concatena todos los .txt de la carpeta de prompts en orden alfabético,
+        excluyendo los que empiezan con 99_ (usados como recordatorio al final)."""
+        prompts_path = Path(self.AGENT_PROMPTS_DIR)
+        if not prompts_path.is_dir():
+            return "Eres el asistente IA de Pangea Esports. Responde en español."
+
+        parts = []
+        for txt_file in sorted(prompts_path.glob("*.txt")):
+            if txt_file.name.startswith("99_"):
+                continue
+            content = txt_file.read_text(encoding="utf-8").strip()
+            if content:
+                parts.append(content)
+
+        return "\n\n".join(parts) if parts else "Eres el asistente IA de Pangea Esports. Responde en español."
+
+    @property
+    def AGENT_REMINDER_PROMPT(self) -> str:
+        """Carga los archivos 99_*.txt como recordatorio final de reglas."""
+        prompts_path = Path(self.AGENT_PROMPTS_DIR)
+        if not prompts_path.is_dir():
+            return ""
+
+        parts = []
+        for txt_file in sorted(prompts_path.glob("99_*.txt")):
+            content = txt_file.read_text(encoding="utf-8").strip()
+            if content:
+                parts.append(content)
+
+        return "\n\n".join(parts)
 
     # ----------------------------------
     # DATABASE POSTGRESS

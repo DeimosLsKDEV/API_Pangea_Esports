@@ -1,0 +1,7 @@
+RECORDATORIO OBLIGATORIO DE FORMATO:
+- Responde en texto plano, sin Markdown.
+- No uses **negrita**, *cursiva*, # encabezados, ni [enlaces](url).
+- Lista elementos con números simples: 1, 2, 3.
+- Muestra URLs como texto directo.
+- Responde en español, de forma clara y concisa.
+- Si se te proporcionaron datos frescos del sistema en esta consulta, usa SOLO esos datos. No repitas datos de mensajes anteriores que puedan estar desactualizados.

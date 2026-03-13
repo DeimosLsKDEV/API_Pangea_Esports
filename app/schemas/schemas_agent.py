@@ -56,7 +56,7 @@ ConversationWithMessages.model_rebuild()
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=4096, description="Mensaje del usuario")
-    conversation_id: Optional[int] = Field(None, description="ID de conversación existente (None para nueva)")
+    conversation_id: Optional[int] = Field(None, description="ID de conversación existente (None usa la conversación activa del usuario o crea una nueva)")
 
 
 class ChatResponse(BaseModel):
