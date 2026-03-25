@@ -14,7 +14,7 @@ from typing import List
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
 
-@router.get(
+@router.post(
     "/riot_lol/riot_by_gamename",
     response_model=DTO_riot_lol.RiotAccountResponse,
     responses={
@@ -27,18 +27,31 @@ limiter = Limiter(key_func=get_remote_address)
     }
 )
 async def riot_by_gamename(
-    gamertag: str,
+    body: DTO_riot_lol.RiotAccountRequest,
     background_tasks: BackgroundTasks,
     current_user: schemas_auth.AuthenticatedUser = Depends(dependency_auth.get_current_user),
     riot_account_repository: crud_user_riot_account.UserRiotAccountRepository = Depends(dependency_user_riot_account.get_user_riot_account_repository),
 ):
     try:
-        riot_account = await services_riot_lol.get_riot_puuid_by_gamename(gamertag)
+        # Resolver nombres de posiciones a IDs
+        role_names = [r.value for r in body.roles]
+        positions = await riot_account_repository.get_positions_by_names(role_names)
+        if len(positions) != len(role_names):
+            found_names = {p.name for p in positions}
+            missing = [n for n in role_names if n not in found_names]
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Las siguientes posiciones no existen en la base de datos: {missing}"
+            )
+        position_ids = [p.id for p in positions]
 
-        await riot_account_repository.create_user_riot_account(
+        riot_account = await services_riot_lol.get_riot_puuid_by_gamename(body.gamertag)
+
+        await riot_account_repository.create_user_riot_account_with_roles(
             user_id=current_user.id,
             riot_id=riot_account.puuid,
             gamertag=f"{riot_account.gameName}#{riot_account.tagLine}",
+            role_ids=position_ids,
         )
         background_tasks.add_task(services_riot_game.sync_matches_background, current_user.id)
         return DTO_riot_lol.RiotAccountResponse.model_validate(riot_account.model_dump())

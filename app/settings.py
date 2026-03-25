@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     AGENT_OLLAMA_TIMEOUT: float = float(os.getenv("AGENT_OLLAMA_TIMEOUT", "180"))
     AGENT_OLLAMA_NUM_PREDICT: int = int(os.getenv("AGENT_OLLAMA_NUM_PREDICT", "1024"))
     AGENT_OLLAMA_NUM_CTX: int = int(os.getenv("AGENT_OLLAMA_NUM_CTX", "4096"))
+    AGENT_OLLAMA_NUM_THREAD: int = int(os.getenv("AGENT_OLLAMA_NUM_THREAD", "8"))
+    AGENT_OLLAMA_NUM_GPU: int = int(os.getenv("AGENT_OLLAMA_NUM_GPU", "99"))
     AGENT_MAX_HISTORY_MESSAGES: int = int(os.getenv("AGENT_MAX_HISTORY_MESSAGES", "20"))
     AGENT_PROMPTS_DIR: str = os.getenv(
         "AGENT_PROMPTS_DIR",
@@ -89,6 +91,11 @@ class Settings(BaseSettings):
                 parts.append(content)
 
         return "\n\n".join(parts)
+
+    # ----------------------------------
+    # Análisis Riot — Cooldown
+    # ----------------------------------
+    ANALYSIS_COOLDOWN_MINUTES: int = int(os.getenv("ANALYSIS_COOLDOWN_MINUTES", "5"))
 
     # ----------------------------------
     # DATABASE POSTGRESS

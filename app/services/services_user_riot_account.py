@@ -18,7 +18,7 @@ async def get_riot_accounts_with_summoner(
             detail=f"Usuario con ID {user_id} no encontrado"
         )
 
-    riot_accounts = await riot_account_repository.get_all_user_riot_accounts(user_id)
+    riot_accounts = await riot_account_repository.get_all_with_positions(user_id)
     results = []
     for account in riot_accounts:
         profileicon = None
@@ -29,11 +29,19 @@ async def get_riot_accounts_with_summoner(
             summoner_level = summoner.summonerLevel
         except exceptions_riot_lol.RiotAPIException:
             pass
+
+        positions = [
+            DTO_user.RiotPositionResponse(id=ar.position.id, name=ar.position.name)
+            for ar in account.riot_account_roles
+            if ar.position
+        ]
+
         results.append(DTO_user.UserRiotAccountDetailResponse(
             id=account.id,
             gamertag=account.gamertag,
             profileicon=profileicon,
             summonerLevel=summoner_level,
+            positions=positions,
         ))
     return results
 

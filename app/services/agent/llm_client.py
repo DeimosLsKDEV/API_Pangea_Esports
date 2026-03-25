@@ -44,6 +44,8 @@ class OllamaClient(BaseLLMClient):
             "options": {
                 "num_predict": settings.AGENT_OLLAMA_NUM_PREDICT,
                 "num_ctx": settings.AGENT_OLLAMA_NUM_CTX,
+                "num_thread": settings.AGENT_OLLAMA_NUM_THREAD,
+                "num_gpu": settings.AGENT_OLLAMA_NUM_GPU,
                 "temperature": 0.4,
             },
         }

@@ -6,6 +6,7 @@ from app.settings import settings
 from app.endpoints import (
     endpoints_health,
     endpoints_riot_lol,
+    endpoints_riot_analysis,
     endpoints_user,
     endpoints_calendar,
     endpoints_auth,
@@ -74,3 +75,4 @@ api_pangea_esports.include_router(endpoints_user.router, tags=["USER"], prefix=f
 api_pangea_esports.include_router(endpoints_calendar.router, tags=["CALENDAR"], prefix=f'/api/{settings.APP_NAME}')
 api_pangea_esports.include_router(endpoints_role.router, tags=["ROLES"], prefix=f'/api/{settings.APP_NAME}')
 api_pangea_esports.include_router(endpoints_agent.router, tags=["AGENT"], prefix=f'/api/{settings.APP_NAME}')
+api_pangea_esports.include_router(endpoints_riot_analysis.router, tags=["RIOT ANALYSIS"], prefix=f'/api/{settings.APP_NAME}')

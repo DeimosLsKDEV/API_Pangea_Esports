@@ -44,3 +44,15 @@ class RiotGameDetailsRepository:
         )
         rows = result.scalars().all()
         return [schemas_riot_game.RiotGameDetails.model_validate(r) for r in rows]
+
+    async def get_recent_by_user_id(
+        self, user_id: int, limit: int = 30
+    ) -> List[schemas_riot_game.RiotGameDetails]:
+        result = await self.db.execute(
+            select(RiotGameDetails)
+            .where(RiotGameDetails.user_id == user_id)
+            .order_by(RiotGameDetails.created_at.desc())
+            .limit(limit)
+        )
+        rows = result.scalars().all()
+        return [schemas_riot_game.RiotGameDetails.model_validate(r) for r in rows]

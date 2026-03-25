@@ -34,5 +34,22 @@ class UserRiotAccount(Base):
     updated_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True),onupdate=func.current_timestamp(),server_onupdate=func.current_timestamp(),nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="riot_accounts")
-    
-    
+    riot_account_roles: Mapped[List["RiotAccountRole"]] = relationship(back_populates="riot_account", cascade="all, delete-orphan")
+
+
+class RiotPosition(Base):
+    __tablename__ = "riot_position"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+
+
+class RiotAccountRole(Base):
+    __tablename__ = "riot_account_role"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
+    riot_account_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user_riot_account.id", ondelete="CASCADE"), index=True, nullable=False)
+    position_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("riot_position.id", ondelete="CASCADE"), index=True, nullable=False)
+
+    riot_account: Mapped["UserRiotAccount"] = relationship(back_populates="riot_account_roles")
+    position: Mapped["RiotPosition"] = relationship()
